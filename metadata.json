@@ -1,0 +1,8 @@
+{
+  "name": "Form Page Carousel",
+  "description": "A responsive 3D vertical carousel rotated by scroll, keyboard, or swipe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

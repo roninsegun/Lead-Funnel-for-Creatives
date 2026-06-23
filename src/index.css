@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Fraunces:ital,opsz,wght@1,9..144,100..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 1.0s step-end infinite;
+}
+
+/* ====== General page prettifying and layout ====== */
+html, body {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  background: #000000;
+  user-select: none;
+  touch-action: none; /* prevent drag/scroll browser gestures */
+  
+  /* Fluid responsive base font sizing that scales rubbery and continuously
+     without sudden jumps from media query breakpoints */
+  font-size: clamp(9px, 0.55vw + 0.65vh + 3px, 16px);
+}
+
+#root {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+/* ====== Relevant CSS ====== */
+.scene, .a3d {
+  display: grid;
+}
+
+.scene {
+  /* prevent scrollbars */
+  overflow: hidden;
+  /* for 3D look; smaller = more extreme effect */
+  perspective: 35em;
+  
+  /* Removed mask-image/fade overlays completely so cards look perfectly crisp and uncovered */
+  
+  width: 100vw;
+  height: 100vh;
+}
+
+.a3d {
+  place-self: end center /* position at the bottom center */;
+  margin-bottom: 12em; /* exactly half the 24em card height to make the bottom edge touch the screen bottom */
+  /* don't flatten 3D transformed children 
+   * of this parent having its own 3D transform */
+  transform-style: preserve-3d;
+}
+
+.card {
+  /* Larger base card width */
+  --w: 24em;
+  /* Square aspect ratio */
+  --h: var(--w);
+  --ba: calc(360deg / var(--n));
+  
+  grid-area: 1/ 1 /* stack in same one grid cell */;
+  width: var(--w);
+  height: var(--h);
+  object-fit: cover;
+  border-radius: 1.5em;
+  
+  /* don't want to see back of cards in front of screen plane */
+  backface-visibility: hidden;
+  
+  /* transition for brightness/filters when scrolling/interacting */
+  transition: opacity 0.5s ease, filter 0.5s ease;
+  
+  /* Compute dynamic transformation values from custom parent variables */
+  --card-rz: clamp(-20deg, calc(var(--vel, 0) * 1.0deg), 20deg);
+  --card-skew-x: clamp(-10deg, calc(var(--vel, 0) * 0.4deg), 10deg);
+  --card-z-offset: calc(var(--abs-vel, 0) * -2px);
+  --card-scale: calc(1 - var(--abs-vel, 0) * 0.0025);
+
+  /* need to use a transform chain here, cannot use separate 
+   * rotate & translate properties because they'd be applied 
+   * in wrong order (translate, then rotate) for what we need */
+  transform: 
+    /* rotate around Y axis for horizontal cylinder */
+    rotateY(calc(var(--i) * var(--ba)))
+    /* translate along Z axis with Z distance computed in React + physical depth pull-back offset */
+    translateZ(calc(var(--z-trans) + var(--card-z-offset)))
+    /* Additive Overlays: Velocity-driven rotation & shear deformation */
+    rotateZ(var(--card-rz))
+    skewX(var(--card-skew-x))
+    /* Subtle perspective scale correction for dynamic depth illusion */
+    scale(var(--card-scale));
+  
+  cursor: pointer;
+}
